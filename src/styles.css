@@ -1,0 +1,747 @@
+/* ==========================================================================
+   Arif Rahman: High-contrast monochrome editorial design system
+   One quiet crimson accent reserved for focus, selection, LapoRIP mark,
+   and hover cues.
+   ========================================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* Light surface & ink palette (default) */
+    --bg: #f4f1ea;
+    --bg-elevated: #e7e3d9;
+    --ink: #111110;
+    --ink-body: #32302d;
+    --ink-muted: #57534e;
+    --border-ctrl: #746e65;
+    --rule: #868076;
+    --rule-strong: #111110;
+    --accent: #a81f1a;
+
+    /* Monochrome inversion tokens for interactive service rows */
+    --row-hover-bg: #111110;
+    --row-hover-ink: #f4f1ea;
+    --row-hover-body: #d8d4ca;
+    --row-hover-muted: #b5afa4;
+    --row-hover-accent: #f27870;
+
+    /* Browser surfaces */
+    --selection-bg: #a81f1a;
+    --selection-fg: #f4f1ea;
+    --scrollbar-thumb: #746e65;
+
+    /* Typography & motion */
+    --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Follow system dark preference when the user has not forced a theme */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0f0f0e;
+        --bg-elevated: #1f1e1b;
+        --ink: #f2efe7;
+        --ink-body: #cbc6bc;
+        --ink-muted: #a39d92;
+        --border-ctrl: #7a756c;
+        --rule: #666159;
+        --rule-strong: #f2efe7;
+        --accent: #f27870;
+
+        --row-hover-bg: #f2efe7;
+        --row-hover-ink: #0f0f0e;
+        --row-hover-body: #2f2d2a;
+        --row-hover-muted: #524e48;
+        --row-hover-accent: #a81f1a;
+
+        --selection-bg: #f27870;
+        --selection-fg: #0f0f0e;
+        --scrollbar-thumb: #7a756c;
+    }
+}
+
+/* Explicit manual dark theme override */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f0f0e;
+    --bg-elevated: #1f1e1b;
+    --ink: #f2efe7;
+    --ink-body: #cbc6bc;
+    --ink-muted: #a39d92;
+    --border-ctrl: #7a756c;
+    --rule: #666159;
+    --rule-strong: #f2efe7;
+    --accent: #f27870;
+
+    --row-hover-bg: #f2efe7;
+    --row-hover-ink: #0f0f0e;
+    --row-hover-body: #2f2d2a;
+    --row-hover-muted: #524e48;
+    --row-hover-accent: #a81f1a;
+
+    --selection-bg: #f27870;
+    --selection-fg: #0f0f0e;
+    --scrollbar-thumb: #7a756c;
+}
+
+/* Base reset & accessibility defaults */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--ink-body);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--scrollbar-thumb) var(--bg);
+    scrollbar-width: thin;
+}
+
+body {
+    min-height: 100svh;
+    background-color: var(--bg);
+    color: var(--ink-body);
+    line-height: 1.55;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
+}
+
+/* Base interactive cursor rule (R-39) */
+a[href],
+button:not(:disabled) {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+/* Focus indicator (R-32, >= 6.4:1 against background in both themes) */
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Skip link for keyboard users */
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100%;
+    z-index: 100;
+    padding: 0.75rem 1.1rem;
+    background-color: var(--ink);
+    color: var(--bg);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 2px solid var(--ink);
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ==========================================================================
+   Page container (mobile-first, no top navbar)
+   ========================================================================== */
+.page {
+    width: 100%;
+    max-width: 1120px;
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* ==========================================================================
+   Hero masthead: hybrid "Arif Rah" + [MAN] lockup + socials & theme toggle
+   ========================================================================== */
+.hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 0.75rem 0 2.5rem;
+}
+
+.hero__identity {
+    min-width: 0;
+}
+
+.hero__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.14em;
+    font-size: clamp(2.15rem, 11.2vw, 3.6rem);
+    font-weight: 800;
+    font-optical-sizing: auto;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.hero__wordmark {
+    display: inline-block;
+}
+
+.hero__man-mark {
+    display: block;
+    flex: 0 0 auto;
+    height: 0.9em;
+    width: 1.01em;
+    color: var(--ink);
+    transform: translateY(0.06em);
+    transition: color 0.25s ease;
+}
+
+.hero__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.hero__lead {
+    font-size: clamp(1rem, 2.2vw, 1.1875rem);
+    font-weight: 500;
+    line-height: 1.48;
+    color: var(--ink-body);
+    max-width: 28ch;
+    text-wrap: balance;
+}
+
+/* Social icons + divider + icon-only theme button */
+.hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.socials {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.controls-divider {
+    width: 1px;
+    height: 24px;
+    background-color: var(--rule);
+    margin: 0 0.2rem;
+    flex: 0 0 auto;
+}
+
+.social-link,
+.theme-toggle {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    background-color: transparent;
+    border: 1.5px solid var(--border-ctrl);
+    border-radius: 2px;
+    text-decoration: none;
+    font-family: inherit;
+    transition: background-color 0.2s var(--ease-out-expo),
+        color 0.2s var(--ease-out-expo),
+        border-color 0.2s var(--ease-out-expo),
+        transform 0.15s ease;
+}
+
+.social-link:hover,
+.theme-toggle:hover {
+    background-color: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+}
+
+.social-link:active,
+.theme-toggle:active {
+    transform: translateY(1px);
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--selection-fg);
+}
+
+.theme-icon {
+    flex: 0 0 auto;
+    display: block;
+}
+
+/* Default light mode: show moon (switch to dark), hide sun */
+.theme-icon--sun {
+    display: none;
+}
+
+.theme-icon--moon {
+    display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-icon--sun {
+        display: block;
+    }
+
+    :root:not([data-theme="light"]) .theme-icon--moon {
+        display: none;
+    }
+}
+
+:root[data-theme="dark"] .theme-icon--sun {
+    display: block;
+}
+
+:root[data-theme="dark"] .theme-icon--moon {
+    display: none;
+}
+
+/* Hide divider when wrapping on ultra-narrow viewports */
+@media (max-width: 374px) {
+    .controls-divider {
+        display: none;
+    }
+
+    .hero__actions,
+    .socials {
+        gap: 0.4rem;
+    }
+}
+
+/* ==========================================================================
+   Services directory: open hairline ledger with left brand SVG marks
+   ========================================================================== */
+.services__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--rule-strong);
+}
+
+.services__heading {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+}
+
+.service-list {
+    list-style: none;
+}
+
+.service-item {
+    border-bottom: 1px solid var(--rule);
+}
+
+.service-item:last-child {
+    border-bottom: 2px solid var(--rule-strong);
+}
+
+.service-row {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-areas:
+        "logo title"
+        "desc desc"
+        "dest dest";
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+    padding: 1.35rem 0;
+    margin: 0;
+    color: var(--ink-body);
+    text-decoration: none;
+    min-height: 44px;
+    transition: background-color 0.22s var(--ease-out-expo),
+        color 0.22s var(--ease-out-expo),
+        padding-inline 0.22s var(--ease-out-expo),
+        transform 0.15s ease;
+}
+
+.service-row__logo {
+    grid-area: logo;
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    transition: color 0.22s var(--ease-out-expo);
+}
+
+.service-row__logo svg {
+    display: block;
+    width: 38px;
+    height: 38px;
+}
+
+.laporip-accent {
+    fill: var(--accent);
+    transition: fill 0.22s var(--ease-out-expo);
+}
+
+.service-row__title {
+    grid-area: title;
+    font-size: clamp(1.35rem, 3.2vw, 2rem);
+    font-weight: 800;
+    font-optical-sizing: auto;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    transition: color 0.22s var(--ease-out-expo);
+}
+
+.service-row__desc {
+    grid-area: desc;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--ink-body);
+    max-width: 48ch;
+    transition: color 0.22s var(--ease-out-expo);
+}
+
+.service-row__dest {
+    grid-area: dest;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.1rem;
+    color: var(--ink-muted);
+    transition: color 0.22s var(--ease-out-expo);
+}
+
+.service-row__url {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.service-row__arrow {
+    flex: 0 0 auto;
+    color: var(--ink);
+    transition: color 0.22s var(--ease-out-expo),
+        transform 0.22s var(--ease-out-expo);
+}
+
+/* Monochrome ink/bone inversion + crimson cue on hover/focus */
+.service-row:hover,
+.service-row:focus-visible {
+    background-color: var(--row-hover-bg);
+    color: var(--row-hover-body);
+    padding-inline: 0.85rem;
+}
+
+.service-row:hover .service-row__logo,
+.service-row:focus-visible .service-row__logo,
+.service-row:hover .service-row__title,
+.service-row:focus-visible .service-row__title {
+    color: var(--row-hover-ink);
+}
+
+.service-row:hover .laporip-accent,
+.service-row:focus-visible .laporip-accent {
+    fill: var(--row-hover-accent);
+}
+
+.service-row:hover .service-row__desc,
+.service-row:focus-visible .service-row__desc {
+    color: var(--row-hover-body);
+}
+
+.service-row:hover .service-row__dest,
+.service-row:focus-visible .service-row__dest {
+    color: var(--row-hover-muted);
+}
+
+.service-row:hover .service-row__arrow,
+.service-row:focus-visible .service-row__arrow {
+    color: var(--row-hover-accent);
+    transform: translate(3px, -3px);
+}
+
+.service-row:active {
+    transform: translateY(1px);
+}
+
+.service-row:active .service-row__arrow {
+    color: var(--row-hover-accent);
+    transform: translate(4px, -4px);
+}
+
+/* ==========================================================================
+   Footer / Colophon
+   ========================================================================== */
+.footer {
+    margin-top: 2.25rem;
+    padding-top: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+}
+
+.footer__copy {
+    font-weight: 500;
+}
+
+.footer__mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--border-ctrl);
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.footer__mail:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+}
+
+.footer__mail:active {
+    opacity: 0.8;
+}
+
+/* ==========================================================================
+   Tablet breakpoint (640px+): logo left, two-zone title+url / description
+   ========================================================================== */
+@media (min-width: 640px) {
+    .page {
+        padding: 2.5rem 2rem 2.25rem;
+    }
+
+    .hero {
+        padding: 0 0 3.25rem;
+        gap: 1.75rem;
+    }
+
+    .hero__name {
+        font-size: clamp(3.3rem, 9.2vw, 4.75rem);
+    }
+
+    .hero__meta {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.5rem;
+    }
+
+    .hero__actions {
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+    }
+
+    .socials {
+        flex-wrap: nowrap;
+    }
+
+    .service-row {
+        grid-template-columns: 44px minmax(0, 1.05fr) minmax(0, 1.35fr);
+        grid-template-areas:
+            "logo title desc"
+            "logo dest desc";
+        align-items: center;
+        gap: 0.35rem 1.25rem;
+        padding: 1.45rem 0;
+    }
+
+    .service-row__logo {
+        width: 44px;
+        height: 44px;
+    }
+
+    .service-row__logo svg {
+        width: 40px;
+        height: 40px;
+    }
+
+    .service-row:hover,
+    .service-row:focus-visible {
+        padding-inline: 1.1rem;
+    }
+
+    .service-row__title {
+        align-self: end;
+    }
+
+    .service-row__dest {
+        align-self: start;
+        justify-content: flex-start;
+        margin-top: 0.1rem;
+    }
+
+    .footer {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: clamp(1.75rem, 3.5vh, 2.5rem);
+        padding-top: 1.15rem;
+    }
+}
+
+/* ==========================================================================
+   Desktop breakpoint (960px+): full asymmetric masthead & 4-track ledger
+   ========================================================================== */
+@media (min-width: 960px) {
+    .page {
+        padding: clamp(2rem, 4.5vh, 3.5rem) 2.75rem clamp(1.5rem, 3vh, 2.5rem);
+    }
+
+    .hero {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        align-items: end;
+        gap: 2.5rem;
+        padding: 0 0 clamp(2.75rem, 6vh, 4.5rem);
+    }
+
+    .hero__name {
+        font-size: clamp(4.15rem, 6.2vw, 5.25rem);
+    }
+
+    .hero__meta {
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: right;
+        gap: 1.25rem;
+        padding-bottom: 0.25rem;
+    }
+
+    .hero__lead {
+        max-width: 24ch;
+        text-wrap: balance;
+    }
+
+    .service-row {
+        grid-template-columns: 44px minmax(0, 3.7fr) minmax(0, 5.2fr) minmax(0, 2.6fr);
+        grid-template-areas: "logo title desc dest";
+        align-items: center;
+        gap: 1.5rem;
+        padding: clamp(1.2rem, 2.5vh, 1.8rem) 0;
+    }
+
+    .service-row__logo svg {
+        width: 42px;
+        height: 42px;
+    }
+
+    .service-row__title {
+        align-self: center;
+    }
+
+    .service-row:hover,
+    .service-row:focus-visible {
+        padding-inline: 1.25rem;
+    }
+
+    .service-row__dest {
+        align-self: center;
+        justify-content: flex-end;
+        margin-top: 0;
+    }
+
+    .service-row__url {
+        text-align: right;
+    }
+
+    .footer {
+        margin-top: clamp(1.75rem, 3.5vh, 2.75rem);
+        padding-top: 1.15rem;
+    }
+}
+
+/* ==========================================================================
+   Authored entrance motion (only when reduced motion is not requested)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes riseIn {
+        from {
+            opacity: 0.01;
+            transform: translateY(14px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .reveal {
+        animation: riseIn 0.52s var(--ease-out-expo) both;
+    }
+
+    .reveal-1 {
+        animation-delay: 0.02s;
+    }
+
+    .reveal-2 {
+        animation-delay: 0.09s;
+    }
+
+    .reveal-3 {
+        animation-delay: 0.14s;
+    }
+
+    .reveal-4 {
+        animation-delay: 0.19s;
+    }
+
+    .reveal-5 {
+        animation-delay: 0.25s;
+    }
+
+    .reveal-6 {
+        animation-delay: 0.31s;
+    }
+
+    .reveal-7 {
+        animation-delay: 0.37s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
